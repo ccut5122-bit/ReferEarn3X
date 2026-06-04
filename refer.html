@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Alexa Refer And Earn</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',system-ui,sans-serif;background:#070a14;color:#eef0f8;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+.bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;background:radial-gradient(ellipse at 20% 50%,rgba(255,215,0,.03) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(120,80,255,.04) 0%,transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(255,100,100,.02) 0%,transparent 50%)}
+.cnt{position:relative;z-index:1;padding:20px 18px;max-width:440px;margin:0 auto;width:100%;flex:1}
+.hdr{text-align:center;padding:24px 0 8px}
+.hdr .ic{font-size:44px;display:block;margin-bottom:2px}
+.hdr h1{font-size:24px;font-weight:900;background:linear-gradient(135deg,#ffd700,#ff8c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.5px}
+.hdr .s{font-size:9px;color:rgba(255,255,255,.06);letter-spacing:4px;text-transform:uppercase;margin-top:3px;font-weight:500}
+.steps{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0 20px}
+.steps .i{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.02);border:1.5px solid rgba(255,255,255,.04);color:rgba(255,255,255,.08);transition:.3s}
+.steps .i.act{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.2);color:#ffd700;box-shadow:0 0 20px rgba(255,215,0,.04)}
+.steps .i.done{background:rgba(0,200,80,.06);border-color:rgba(0,200,80,.15);color:rgba(0,200,80,.5)}
+.steps .l{width:28px;height:1.5px;background:rgba(255,255,255,.03);border-radius:2px;transition:.3s}
+.steps .l.done{background:rgba(255,215,0,.1)}
+.box{background:linear-gradient(145deg,rgba(18,22,40,.8),rgba(12,15,28,.6));border:1px solid rgba(255,255,255,.03);border-radius:20px;padding:24px 22px;margin-bottom:10px;backdrop-filter:blur(10px);box-shadow:0 8px 40px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.02)}
+.box .tt{font-size:10px;font-weight:700;color:rgba(255,215,0,.2);margin-bottom:16px;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.box .tt sp{font-size:14px}
+.inp{width:100%;padding:15px 18px;background:rgba(7,10,20,.6);border:1.5px solid rgba(255,255,255,.04);border-radius:12px;color:#eef0f8;font-size:15px;outline:none;margin-bottom:10px;font-family:'Inter',sans-serif;transition:.2s;font-weight:500}
+.inp:focus{border-color:rgba(255,215,0,.15);box-shadow:0 0 30px rgba(255,215,0,.02)}
+.inp::placeholder{color:rgba(255,255,255,.05);font-weight:400}
+.inp-grp{display:flex;gap:8px}
+.inp-grp .inp{flex:1;margin-bottom:0}
+.btn{width:100%;padding:16px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:1.5px;transition:.2s;position:relative;overflow:hidden}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#070a14}
+.btn.pri:hover{box-shadow:0 4px 25px rgba(255,215,0,.15)}
+.btn.pri:disabled{opacity:.15;transform:none;box-shadow:none}
+.btn.sec{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);color:rgba(255,255,255,.1);font-size:10px}
+.btn.sec:hover{border-color:rgba(255,215,0,.08);color:rgba(255,215,0,.3)}
+.btn.sec:disabled{opacity:.05}
+.spn{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.05);border-top-color:#ffd700;border-radius:50%;animation:sp .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.otp-box{display:flex;gap:8px;justify-content:center;margin:16px 0 18px}
+.otp-box input{width:46px;height:52px;text-align:center;font-size:24px;font-weight:800;background:rgba(7,10,20,.6);border:1.5px solid rgba(255,255,255,.04);border-radius:10px;color:#ffd700;outline:none;font-family:'Inter',sans-serif;transition:.2s}
+.otp-box input:focus{border-color:rgba(255,215,0,.2);box-shadow:0 0 20px rgba(255,215,0,.03)}
+.otp-box input.filled{border-color:rgba(255,215,0,.08)}
+.msg{padding:12px 16px;border-radius:10px;font-size:12px;text-align:center;display:none;margin:8px 0;font-weight:500;line-height:1.4}
+.msg.ok{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(0,200,80,.04);border:1px solid rgba(0,200,80,.08);color:rgba(0,200,80,.6)}
+.msg.err{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,68,102,.04);border:1px solid rgba(255,68,102,.08);color:rgba(255,68,102,.6)}
+.msg.info{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,215,0,.03);border:1px solid rgba(255,215,0,.06);color:rgba(255,215,0,.4)}
+.phone-disp{font-size:12px;color:rgba(255,255,255,.08);text-align:center;margin-bottom:14px}
+.phone-disp sp{color:#ffd700;font-weight:600}
+.timer{text-align:center;font-size:11px;color:rgba(255,255,255,.05);margin-top:8px;font-weight:500}
+.result{text-align:center;padding:16px 0}
+.result .bi{font-size:56px;margin-bottom:8px}
+.result .bt{font-size:20px;font-weight:800;color:#ffd700;margin-bottom:6px}
+.result .bd{font-size:12px;color:rgba(255,255,255,.1);line-height:1.6}
+.result .bd sp{color:rgba(255,215,0,.5);font-weight:600}
+.glow{position:fixed;top:50%;left:50%;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,0,.02),transparent 70%);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="glow"></div>
+<div class="cnt">
+<div class="hdr"><span class="ic">✦</span><h1>Alexa Refer &amp; Earn</h1><div class="s">GoFinx Affiliate Registration</div></div>
+
+<div class="steps" id="stepsBar">
+  <div class="i act" id="s1">1</div><div class="l" id="l1"></div>
+  <div class="i" id="s2">2</div><div class="l" id="l2"></div>
+  <div class="i" id="s3">3</div>
+</div>
+
+<div id="page1">
+  <div class="box">
+    <div class="tt"><sp>📝</sp> Enter Details</div>
+    <input class="inp" id="refCode" placeholder="Enter referral code" autocomplete="off" style="text-transform:uppercase">
+    <input class="inp" id="phone" placeholder="Enter phone number" inputmode="numeric" autocomplete="off" maxlength="10">
+    <button class="btn pri" id="sendBtn" onclick="sendOtp()">Send OTP</button>
+    <div class="msg" id="sendMsg"></div>
+  </div>
+</div>
+
+<div id="page2" style="display:none">
+  <div class="box">
+    <div class="tt"><sp>🔑</sp> Verify OTP</div>
+    <div class="phone-disp">OTP sent to <sp id="dispPhone"></sp></div>
+    <div class="otp-box">
+      <input id="o1" maxlength="1" inputmode="numeric" oninput="oInp(1)" onkeydown="oKey(1,$event)">
+      <input id="o2" maxlength="1" inputmode="numeric" oninput="oInp(2)" onkeydown="oKey(2,$event)">
+      <input id="o3" maxlength="1" inputmode="numeric" oninput="oInp(3)" onkeydown="oKey(3,$event)">
+      <input id="o4" maxlength="1" inputmode="numeric" oninput="oInp(4)" onkeydown="oKey(4,$event)">
+      <input id="o5" maxlength="1" inputmode="numeric" oninput="oInp(5)" onkeydown="oKey(5,$event)">
+      <input id="o6" maxlength="1" inputmode="numeric" oninput="oInp(6)" onkeydown="oKey(6,$event)">
+    </div>
+    <button class="btn pri" id="verifyBtn" onclick="verifyOtp()" disabled>Verify OTP</button>
+    <button class="btn sec" id="resendBtn" onclick="resendOtp()" disabled>⟳ Resend OTP</button>
+    <div class="timer" id="timer">Resend in 30s</div>
+    <div class="msg" id="otpMsg"></div>
+  </div>
+</div>
+
+<div id="page3" style="display:none">
+  <div class="box" id="resultBox"></div>
+</div>
+</div>
+
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyDhmaTgotfymhkH-Ir0EHC_B1imQzqM3Iw",
+  databaseURL:"https://bank-e-kyc-default-rtdb.firebaseio.com",
+  projectId:"bank-e-kyc"
+});
+const db=firebase.database();
+const API="https://api.earn3x.com/api/v1";
+let curPhone='',curRef='',timeLeft=30,timer;
+
+function $(id){return document.getElementById(id)}
+
+function setStep(n){
+  for(let i=1;i<=3;i++){
+    $('s'+i).className='i'+(i<n?' done':i===n?' act':'');
+    if(i>1)$('l'+(i-1)).className='l'+(i<=n?' done':'');
+  }
+  ['page1','page2','page3'].forEach((id,i)=>$(id).style.display=i+1===n?'block':'none');
+}
+
+async function callApi(p,d){
+  try{
+    const r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:d?JSON.stringify(d):null});
+    return await r.json();
+  }catch(e){return{success:false,networkError:true,message:'Connection failed'}}
+}
+
+function showMsg(el,t,m){el.className='msg '+t;el.style.display='flex';el.innerHTML=m}
+function hideMsg(el){el.style.display='none'}
+
+async function sendOtp(){
+  const ref=$('refCode').value.trim().toUpperCase();
+  const phone=$('phone').value.trim();
+  if(!ref||phone.length<10){showMsg($('sendMsg'),'err','⚠️ Enter valid referral code &amp; phone');return}
+  hideMsg($('sendMsg'));
+  const btn=$('sendBtn');btn.disabled=true;btn.innerHTML='<span class="spn"></span>Sending...';
+
+  // Check Firebase first if number already registered
+  try{
+    const snap=await db.ref('refer_registered/'+phone).once('value');
+    if(snap.val()){
+      btn.disabled=false;btn.innerHTML='Send OTP';
+      showMsg($('sendMsg'),'err','⚠️ This number is already registered!');
+      return;
+    }
+  }catch(e){}
+
+  const res=await callApi('/auth/register',{phone,referralCode:ref});
+  btn.disabled=false;btn.innerHTML='Send OTP';
+
+  if(res.success){
+    curPhone=phone;curRef=ref;
+    $('dispPhone').textContent=phone;
+    setStep(2);
+    $('o1').focus();
+    startTimer();
+    showMsg($('otpMsg'),'info','📨 OTP sent to '+phone);
+  }else{
+    const m=res.message||'Failed';
+    showMsg($('sendMsg'),'err','⚠️ '+m);
+  }
+}
+
+function oInp(n){
+  const el=$('o'+n);
+  if(el.value)el.className='filled';
+  if(el.value&&n<6)$('o'+(n+1)).focus();
+  checkOtp();
+}
+
+function oKey(n,e){
+  if(e.key==='Backspace'&&!$('o'+n).value&&n>1){
+    $('o'+(n-1)).value='';$('o'+(n-1)).className='';$('o'+(n-1)).focus();
+  }
+  checkOtp();
+}
+
+function getOtp(){return Array.from({length:6},(_,i)=>$('o'+(i+1)).value).join('')}
+function checkOtp(){const v=getOtp().length;$('verifyBtn').disabled=v<6;}
+
+async function verifyOtp(){
+  const otp=getOtp();
+  hideMsg($('otpMsg'));
+  const btn=$('verifyBtn');btn.disabled=true;btn.innerHTML='<span class="spn"></span>Verifying...';
+  clearInterval(timer);
+
+  const res=await callApi('/auth/validate-otp',{phone:curPhone,otp});
+
+  if(res.success){
+    // Save to Firebase as registered
+    try{db.ref('refer_registered/'+curPhone).set({phone:curPhone,referralCode:curRef,registeredAt:Date.now()})}catch(e){}
+    setStep(3);
+    const token=res.data?.token||'';
+    $('resultBox').innerHTML=`
+      <div class="result">
+        <div class="bi">🎉</div>
+        <div class="bt">Registration Successful!</div>
+        <div class="bd">
+          Referred by: <sp>${curRef}</sp><br>
+          Phone: <sp>${curPhone}</sp><br>
+          Bonus: <sp>₹10</sp> credited<br>
+          <span style="display:inline-block;margin-top:12px;padding:6px 16px;background:rgba(0,200,80,.04);border:1px solid rgba(0,200,80,.08);border-radius:6px;font-size:10px;color:rgba(0,200,80,.4)">✅ Verified</span>
+        </div>
+        ${token?`<div style="margin-top:12px;padding:8px;background:rgba(255,255,255,.01);border-radius:6px;font-size:7px;color:rgba(255,255,255,.03);word-break:break-all">${token.substring(0,60)}...</div>`:''}
+      </div>`;
+  }else{
+    btn.disabled=false;btn.innerHTML='Verify OTP';
+    const m=res.message||'Invalid OTP';
+    if(m.toLowerCase().includes('already')||m.toLowerCase().includes('exist')||m.toLowerCase().includes('register')){
+      showMsg($('otpMsg'),'err','⚠️ This number is already registered!');
+      try{db.ref('refer_registered/'+curPhone).set({phone:curPhone,referralCode:curRef,registeredAt:Date.now(),blocked:true})}catch(e){}
+    }else{
+      showMsg($('otpMsg'),'err','⚠️ '+m);
+    }
+  }
+}
+
+async function resendOtp(){
+  $('resendBtn').disabled=true;
+  const res=await callApi('/auth/register',{phone:curPhone,referralCode:curRef});
+  if(res.success){
+    startTimer();
+    showMsg($('otpMsg'),'info','📨 OTP resent');
+  }else{
+    showMsg($('otpMsg'),'err','⚠️ Failed to resend');
+    $('resendBtn').disabled=false;
+  }
+}
+
+function startTimer(){
+  timeLeft=30;
+  $('resendBtn').disabled=true;$('timer').textContent='Resend in '+timeLeft+'s';
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    timeLeft--;
+    $('timer').textContent='Resend in '+timeLeft+'s';
+    if(timeLeft<=0){clearInterval(timer);$('resendBtn').disabled=false;$('timer').textContent='You can resend now';}
+  },1000);
+}
+
+$('phone').addEventListener('input',function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)});
+$('refCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('phone').focus()});
+$('phone').addEventListener('keydown',function(e){if(e.key==='Enter')sendOtp()});
+$('o6').addEventListener('input',function(){if(getOtp().length===6)verifyOtp()});
+
+// Paste OTP support
+document.addEventListener('paste',function(e){
+  if($('page2').style.display!=='block')return;
+  const p=(e.clipboardData||window.clipboardData).getData('text').replace(/[^0-9]/g,'').slice(0,6);
+  if(p.length===6){
+    e.preventDefault();
+    for(let i=0;i<6;i++){$('o'+(i+1)).value=p[i];$('o'+(i+1)).className='filled'}
+    checkOtp();
+    $('verifyBtn').focus();
+  }
+});
+</script>
+</body>
+</html>
